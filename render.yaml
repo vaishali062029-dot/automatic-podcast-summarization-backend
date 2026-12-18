@@ -1,0 +1,56 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Creates the API web service. Secrets marked `sync: false` are entered in the Render dashboard.
+services:
+  - type: web
+    name: podcast-summarizer-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips '*'
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.0
+      - key: ENVIRONMENT
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false          # Neon (recommended) or Render Postgres connection string
+      - key: CORS_ORIGINS
+        sync: false          # e.g. https://podcast-summarizer.pages.dev
+      - key: PUBLIC_BASE_URL
+        sync: false          # e.g. https://podcast-summarizer-api.onrender.com
+      - key: STORAGE_BACKEND
+        value: s3
+      - key: S3_ENDPOINT_URL
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: TRANSCRIPTION_PROVIDER
+        value: deepgram
+      - key: DEEPGRAM_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_FALLBACK_MODELS
+        value: gemini-3.1-flash-lite,gemini-2.5-flash-lite
+      - key: RUN_WORKER_IN_PROCESS
+        value: "true"
+      - key: WORKER_CONCURRENCY
+        value: "1"
+      - key: MAX_UPLOAD_MB
+        value: "200"
